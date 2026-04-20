@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "name": "SkipCore AI",
+  "version": "1.0",
+  "description": "Automatically detects and skips sponsor segments on YouTube",
+  "icons": {
+    "16": "assets/icon128.png",
+    "48": "assets/icon128.png",
+    "128": "assets/icon128.png"
+  },
+
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+
+  "host_permissions": [
+    "http://localhost:8000/*",
+    "http://127.0.0.1:8000/*"
+  ],
+
+  "background": {
+    "service_worker": "background.js"
+  },
+
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "SkipCore"
+  },
+
+  "content_scripts": [
+    {
+      "matches": ["*://www.youtube.com/*"],
+      "js": [
+        "utils/video-helpers.js",
+        "utils/training-store.js",
+        "utils/sponsor-detector.js",
+        "utils/player-response.js",
+        "content.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["*://www.youtube.com/*"],
+      "js": ["utils/page-bridge.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    }
+  ]
+}

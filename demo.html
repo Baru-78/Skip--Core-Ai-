@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Skipper - Skip Button Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+
+        .video-container {
+            position: relative;
+            width: 640px;
+            height: 360px;
+            background: #000;
+            margin: 0 auto;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+        }
+
+        .demo-info {
+            max-width: 640px;
+            margin: 20px auto;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .skip-button {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: #ffffff;
+            border: 1px solid #333333;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 14px;
+            font-family: Roboto, Arial, sans-serif;
+            font-weight: 500;
+            cursor: pointer;
+            display: none;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .skip-button:hover {
+            background-color: rgba(0, 0, 0, 0.9);
+            transform: scale(1.05);
+        }
+
+        /* Progress bar markers */
+        .progress-marker {
+            position: absolute;
+            top: 0;
+            height: 100%;
+            background-color: rgba(255, 0, 0, 0.6);
+            border: 1px solid rgba(255, 0, 0, 0.8);
+            border-radius: 2px;
+            pointer-events: none;
+            z-index: 1;
+            transition: opacity 0.2s ease;
+        }
+
+        .progress-marker:hover {
+            opacity: 0.8;
+        }
+
+        /* Custom progress bar for demo */
+        .custom-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+        }
+
+        .custom-progress-bar {
+            height: 100%;
+            background: #ff0000;
+            width: 0%;
+            transition: width 0.1s ease;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>YouTube Skipper - Floating Skip Button Demo</h1>
+
+    <div class="video-container">
+        <video id="demo-video" controls>
+            <source src="data:video/mp4;base64,AAAAHGZ0eXBtcDQyAAACAGlzb21pc28yYXZjMQAAAAhmcmVlAAAGF21kYXQ="
+                type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+
+        <!-- Custom progress bar for demo -->
+        <div class="custom-progress" id="custom-progress">
+            <div class="custom-progress-bar" id="progress-bar"></div>
+            <!-- Progress bar markers will be added here -->
+        </div>
+
+        <!-- Demo skip button (simulating the extension) -->
+        <button class="skip-button" id="skip-btn">⏭️ Skip Sponsor</button>
+    </div>
+
+    <div class="demo-info">
+        <h3>Demo Features:</h3>
+        <ul>
+            <li><strong>Floating Skip Button:</strong> Dark theme button appears during sponsor segments</li>
+            <li><strong>Progress Bar Markers:</strong> Red overlays show sponsor segment locations</li>
+            <li><strong>Visual Feedback:</strong> Real-time progress bar and status updates</li>
+            <li><strong>Interactive Controls:</strong> Test different scenarios</li>
+        </ul>
+
+        <h3>Demo Controls:</h3>
+        <button onclick="simulateSponsorSegment()">Start Sponsor Segment (0:05-0:15)</button>
+        <button onclick="simulateContentSegment()">Switch to Content</button>
+        <button onclick="resetDemo()">Reset Demo</button>
+
+        <p><strong>Current Status:</strong> <span id="status">Ready - Play video to start</span></p>
+        <p><strong>Progress Bar Markers:</strong> <span id="markers-status">None</span></p>
+    </div>
+
+    <script>
+        const video = document.getElementById('demo-video');
+        const skipBtn = document.getElementById('skip-btn');
+        const statusEl = document.getElementById('status');
+        const markersStatusEl = document.getElementById('markers-status');
+        const customProgress = document.getElementById('custom-progress');
+        const progressBar = document.getElementById('progress-bar');
+
+        let sponsorStart = 5; // 5 seconds
+        let sponsorEnd = 15;  // 15 seconds
+        let progressMarkers = [];
+
+        // Create progress bar markers
+        function createProgressMarkers() {
+            // Clear existing markers
+            progressMarkers.forEach(marker => marker.remove());
+            progressMarkers = [];
+
+            // Create sponsor segment marker
+            const marker = document.createElement('div');
+            marker.className = 'progress-marker';
+            marker.title = `Sponsor segment: ${sponsorStart}s - ${sponsorEnd}s`;
+
+            // Position marker (assuming 30 second video for demo)
+            const videoDuration = 30;
+            const startPercent = (sponsorStart / videoDuration) * 100;
+            const widthPercent = ((sponsorEnd - sponsorStart) / videoDuration) * 100;
+
+            marker.style.left = `${startPercent}%`;
+            marker.style.width = `${widthPercent}%`;
+
+            customProgress.appendChild(marker);
+            progressMarkers.push(marker);
+
+            markersStatusEl.textContent = `1 marker (${startPercent.toFixed(1)}% - ${(startPercent + widthPercent).toFixed(1)}%)`;
+        }
+
+        // Update custom progress bar
+        function updateProgressBar() {
+            const progress = (video.currentTime / video.duration) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        // Simulate the extension's button update logic
+        function updateSkipButton() {
+            const currentTime = video.currentTime;
+            const inSponsorSegment = currentTime >= sponsorStart && currentTime < sponsorEnd;
+
+            if (inSponsorSegment) {
+                skipBtn.style.display = 'block';
+                statusEl.textContent = `In sponsor segment (${currentTime.toFixed(1)}s) - Button visible`;
+            } else {
+                skipBtn.style.display = 'none';
+                statusEl.textContent = `In content (${currentTime.toFixed(1)}s) - Button hidden`;
+            }
+
+            updateProgressBar();
+        }
+
+        // Skip button click handler
+        skipBtn.addEventListener('click', () => {
+            console.log('Skip button clicked!');
+            video.currentTime = sponsorEnd;
+            statusEl.textContent = `Skipped to ${sponsorEnd}s - Button hidden`;
+        });
+
+        // Video time update listener
+        video.addEventListener('timeupdate', updateSkipButton);
+
+        // Demo control functions
+        function simulateSponsorSegment() {
+            video.currentTime = sponsorStart + 1; // Jump into sponsor segment
+            updateSkipButton();
+        }
+
+        function simulateContentSegment() {
+            video.currentTime = sponsorEnd + 1; // Jump past sponsor segment
+            updateSkipButton();
+        }
+
+        function resetDemo() {
+            video.currentTime = 0;
+            updateSkipButton();
+        }
+
+        // Initialize demo
+        createProgressMarkers();
+        updateSkipButton();
+    </script>
+</body>
+
+</html>

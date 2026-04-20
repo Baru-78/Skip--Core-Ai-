@@ -1,0 +1,90 @@
+YouTube Skipper - ML System Architecture
+
+╔════════════════════════════════════════════════════════════════════════════╗
+║            YOUTUBE SKIPPER - COMPLETE ML SYSTEM OVERVIEW                   ║
+║         Hybrid Pipeline: Rules -> Advanced Stacking -> Deep Learning       ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+PART 1: DATA PREPARATION & BALANCING
+──────────────────────────────────────
+
+Dataset Optimization
+    ↓
+Resample to 25% per class (836 real samples + Gibberish data)
+    ↓
+Preprocess Text (lowercase, remove punctuation, remove URLs)
+    ↓
+Extract Minimal Features (Reduced Complexity):
+├─ TF-IDF: 750 dimensions (max_df=0.90, stop_words="english")
+├─ Pattern: 3 dimensions
+└─ Combined: 753 dimensions
+
+
+PART 2: ADVANCED STACKING BASE LEARNERS (LEVEL 0)
+──────────────────────────────────────────────────
+
+Base Learner 1: Naive Bayes
+├─ Tuning: alpha=3.0 (strong smoothing)
+└─ Role: Fast probabilistic baseline
+
+Base Learner 2: Logistic Regression
+├─ Tuning: C=0.05 (strong penalty), balanced weights
+└─ Role: Stable linear boundaries
+
+Base Learner 3: Calibrated SVM
+└─ Role: Deep boundary mapping with calibrated probabilities
+
+Base Learner 4: Random Forest
+└─ Role: High diversity, handles non-linear feature interactions
+
+
+PART 3: GRADIENT BOOSTING META-LEARNER (LEVEL 1)
+─────────────────────────────────────────────────
+
+Generate Meta-Features:
+4 Base Learners × 4 Class Probabilities = 16 dimensions per input
+
+Train Meta-Learner:
+├─ Algorithm: Gradient Boosting Classifier
+└─ Function: Dynamically weights each base learner's prediction based on context.
+
+
+PART 4: DEEP LEARNING LSTM + ATTENTION PIPELINE (LEVEL 2)
+─────────────────────────────────────────────────────────
+
+LSTM Architecture (dl_model.h5):
+├─ Vectorization: 10,000 sequence max padding up to length 100
+├─ Neural Weights: SpatialDropout1D + Bidirectional LSTMs + Self-Attention Mechanism
+├─ Core Function: Custom Functional API mapping Attention weights onto sponsor keywords.
+└─ Performance: 99.85% Test Validation metric (val_loss: 0.0026)
+
+
+PART 5: FINAL HYBRID CASCADE (THE APEX ARCHITECTURE)
+──────────────────────────────────────────────────────
+
+Instead of relying on a single structural sequence, the `POST /predict` API handles endpoints via a strictly ordered 3-stage fallback cascade. 
+
+STEP 1: RULE ENGINE
+───────────────────
+Engine scans text statically for trigger words ("sponsor", "discount"). 
+  - IF Found: Exits immediately and returns label. 
+  - ELSE: Proceeds to ML layer.
+
+STEP 2: MACHINE LEARNING ENSEMBLE
+─────────────────────────────────
+Engine computes the exact TF-IDF probabilities inside the Level-1 Gradient Meta-Learner.
+  - IF Confidence > 0.75: Exits and returns meta-learner prediction.
+  - ELSE: Proceeds to DL layer.
+
+STEP 3: DEEP LEARNING (FALLBACK)
+────────────────────────────────
+Engine isolates the raw string out of TF-IDF, translates it through the tokenizer logic, and pushes it through the `Bidirectional LSTM` array logic, reading strings left-to-right to find specific complex structures!
+  - Output: Maximum probability index inside the 4-Target Softmax layer.
+
+
+SYSTEM STATUS
+─────────────
+
+✅ Scikit-Learn Environment Trained (`backend/model/`)
+✅ TensorFlow LSTM Arrays Verified (`backend/model/dl_model.h5`)
+✅ Multi-Library Cascading Endpoints Deployed dynamically (`backend/app.py`)

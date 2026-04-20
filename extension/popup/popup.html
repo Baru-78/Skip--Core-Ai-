@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SkipCore AI</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      width: 360px;
+      padding: 16px;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      font-size: 14px;
+      background: #0f0f0f;
+      color: #e8e8e8;
+    }
+    .header {
+      background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .header h1 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .header p {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.9);
+      margin-top: 4px;
+    }
+    .stats {
+      background: #1f1f1f;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-direction: column;
+    }
+    button {
+      background: #2a2a2a;
+      border: 1px solid #333;
+      color: #fff;
+      padding: 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #3a3a3a;
+    }
+    #exportBtn { background: #005c4b; border-color: #008069; }
+    #exportBtn:hover { background: #008069; }
+    #clearBtn { background: #cc0000; border-color: #ff0000; }
+    #clearBtn:hover { background: #ff0000; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>SkipCore AI</h1>
+    <p>Hybrid Deep Learning Sponsor Detector</p>
+  </div>
+
+  <div class="stats">
+    <span>Stored Datasets:</span>
+    <strong id="dataCount">0 videos</strong>
+  </div>
+
+  <div class="actions">
+    <button id="exportBtn">Export Training Data (JSON)</button>
+    <button id="clearBtn">Clear Database</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
